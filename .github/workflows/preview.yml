@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Vogue007/Mira-Real
-          ref: 3b44e30a0225b1468e33007408d0fb10b3824193
+          ref: e590a49bebb89e3ba35e0301ca180556c62df6a6
           path: original
           persist-credentials: false
           lfs: true
@@ -44,6 +44,15 @@ jobs:
           PY
       - name: Prepare offline-only preview
         run: python3 prepare-preview.py
+      - name: Generate compatible showroom weapon textures
+        run: |
+          if python3 -c 'from PIL import Image'; then
+            python3 original/prepare-showroom-models.py preview/models
+          else
+            python3 -m venv .showroom-python
+            .showroom-python/bin/pip install Pillow
+            .showroom-python/bin/python original/prepare-showroom-models.py preview/models
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
