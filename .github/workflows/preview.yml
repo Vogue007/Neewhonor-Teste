@@ -1,0 +1,41 @@
+name: Publish isolated game preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview.yml', 'prepare-preview.py']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: neewhonor-preview-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Vogue007/Mira-Real
+          ref: 3d03e2137a31707edff716540ca9db4d4624da1c
+          path: original
+          persist-credentials: false
+          lfs: true
+      - name: Prepare offline-only preview
+        run: python3 prepare-preview.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy preview only
+        id: deployment
+        uses: actions/deploy-pages@v4
