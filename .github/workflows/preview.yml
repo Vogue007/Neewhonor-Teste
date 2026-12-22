@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Vogue007/Mira-Real
-          ref: ff00c3e5fbe04ea73ddc8ed97edacd7fec0b6e41
+          ref: d1a3d6e26438a5de0caabbd8f7cca90a17a00ada
           path: original
           persist-credentials: false
           lfs: true
