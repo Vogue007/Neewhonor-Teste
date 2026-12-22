@@ -19,10 +19,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Vogue007/Mira-Real
-          ref: 40f50901f02a777feed546af74ca63e51a1493f3
+          ref: 3b44e30a0225b1468e33007408d0fb10b3824193
           path: original
           persist-credentials: false
           lfs: true
+      - name: Inspect animation and material metadata
+        run: |
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+          for p in [*Path("original/models/chars").glob("*.glb"), *[Path("original/models")/x for x in ("pistol.glb","arms_m4.glb","rifle.glb","mpistol.glb","smg.glb","carbine.glb")]]:
+              try:
+                  with p.open("rb") as f:
+                      header=f.read(12)
+                      assert header[:4]==b"glTF"
+                      n,t=struct.unpack("<II",f.read(8))
+                      d=json.loads(f.read(n))
+                  if p.parent.name=="chars":
+                      print(p.name, "skins:",len(d.get("skins",[])), "animations:", [a.get("name","") for a in d.get("animations",[])])
+                  else:
+                      print(p.name, "materials:", [(m.get("name",""),m.get("pbrMetallicRoughness",{}).get("baseColorFactor"),"baseColorTexture" in m.get("pbrMetallicRoughness",{})) for m in d.get("materials",[])])
+              except Exception as e:
+                  print(p.name, "inspection error:", e)
+          PY
       - name: Prepare offline-only preview
         run: python3 prepare-preview.py
       - uses: actions/configure-pages@v5
