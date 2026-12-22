@@ -46,3 +46,5 @@ if manifest.exists():
 assert not (preview / "CNAME").exists()
 assert not (preview / "sw.js").exists()
 print("Isolated preview prepared successfully")
+
+# GitHub Pages enabled; trigger initial preview deployment.
